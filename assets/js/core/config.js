@@ -13,7 +13,9 @@ const TURNSTILE_SITE_KEY = "0x4AAAAAAGK52O4rn9TdNSSN";
 // Opções: "google", "github"
 const ENABLED_PROVIDERS = ["github", "google"];
 
-// Nomes que conflitam com páginas do site (mantenha igual ao social-login.sql)
+// Nomes que conflitam com páginas do site.
+// ATENÇÃO: mantenha igual ao constraint username_not_reserved do SQL em
+// supabase/migrations/0002_social_login.sql (é a versão mais recente).
 const RESERVED_USERNAMES = [
   "login",
   "dashboard",

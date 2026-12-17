@@ -9,13 +9,14 @@
 const fs = require("fs");
 const path = require("path");
 
-// Valores públicos (os mesmos do js/supabase.js)
-const SUPABASE_URL = "https://kkryumgyaeamdfwngmwq.supabase.co";
-const SUPABASE_ANON_KEY =
-  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imtrcnl1bWd5YWVhbWRmd25nbXdxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUxNjA4NDAsImV4cCI6MjExMDczNjg0MH0.DEfVCgI_BDZ8OW-GKInYnGxPEoTk_6LlXOGk26dfH-Y";
-
-const USERNAME_RE = /^[a-z0-9_]{3,30}$/;
-const HOST_RE = /^[a-z0-9.-]+(:\d+)?$/i;
+// Valores públicos centralizados em lib/server-config.js
+const {
+  SUPABASE_URL,
+  SUPABASE_ANON_KEY,
+  USERNAME_RE,
+  HOST_RE,
+  LOGO_PATH,
+} = require("../lib/server-config");
 
 // Tudo que vem do banco passa por aqui antes de entrar no HTML
 function escapeHtml(value) {
@@ -90,7 +91,7 @@ function buildMeta(profile, origin) {
     profile.bio || `Veja os links de ${name} no LinkB.`
   ).slice(0, 160);
   const hasAvatar = /^https?:\/\//i.test(profile.avatar_url || "");
-  const image = hasAvatar ? profile.avatar_url : `${origin}/logo.png`;
+  const image = hasAvatar ? profile.avatar_url : `${origin}${LOGO_PATH}`;
   const pageUrl = `${origin}/${profile.username}`;
 
   const t = escapeHtml(title);

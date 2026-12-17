@@ -1,5 +1,9 @@
 const $ = (id) => document.getElementById(id);
 
+// Ids válidos vêm de assets/js/core/appearance.js (carregado antes)
+const THEME_IDS = (window.LINKB_THEMES || []).map(([id]) => id);
+const ANIMATION_IDS = (window.LINKB_ANIMATIONS || []).map(([id]) => id);
+
 function showState(text, withHomeLink = false) {
   const el = $("state");
   el.hidden = false;
@@ -26,6 +30,18 @@ function applyAccent(hex) {
 
 function isSafeUrl(url) {
   return /^https?:\/\//i.test(url);
+}
+
+// Aplica o fundo e a animação escolhidos pelo usuário.
+// Só aceita ids conhecidos, para não injetar atributos arbitrários.
+function applyAppearance(profile) {
+  const root = document.documentElement;
+  root.dataset.theme = THEME_IDS.includes(profile.theme)
+    ? profile.theme
+    : "midnight";
+  root.dataset.animation = ANIMATION_IDS.includes(profile.animation)
+    ? profile.animation
+    : "none";
 }
 
 function renderAvatar(profile) {
@@ -118,7 +134,9 @@ async function init() {
 
   const { data: profile, error } = await db
     .from("profiles")
-    .select("id, username, display_name, bio, avatar_url, accent_color")
+    .select(
+      "id, username, display_name, bio, avatar_url, accent_color, theme, animation",
+    )
     .eq("username", username)
     .maybeSingle();
 
@@ -144,6 +162,7 @@ async function init() {
   const displayName = profile.display_name || profile.username;
   document.title = displayName + " | Links";
   applyAccent(profile.accent_color);
+  applyAppearance(profile);
   renderAvatar(profile);
   $("name").textContent = displayName;
   $("bio").textContent = profile.bio || "";

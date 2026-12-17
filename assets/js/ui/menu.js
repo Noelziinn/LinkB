@@ -18,7 +18,7 @@
     const a = el("a", "brand " + extraClass);
     a.href = "index.html";
     const img = el("img", "brand-logo");
-    img.src = "logo.png"; // arquivo na raiz do projeto
+    img.src = "assets/images/logo.png";
     img.alt = "";
     a.append(img, el("span", "brand-name", "LinkB"));
     return a;

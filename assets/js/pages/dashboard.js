@@ -1,6 +1,14 @@
 const $ = (id) => document.getElementById(id);
 
-const MAX_LINKS = 30; // mantenha igual ao limite do limits.sql
+const MAX_LINKS = 30; // mantenha igual ao limite do 0003_limits.sql
+
+// Temas e animações vêm de assets/js/core/appearance.js (carregado antes)
+const THEMES = window.LINKB_THEMES || [];
+const ANIMATIONS = window.LINKB_ANIMATIONS || [];
+const themeIds = () => THEMES.map(([id]) => id);
+const animationIds = () => ANIMATIONS.map(([id]) => id);
+const PLUS_THEMES = window.LINKB_PLUS_THEMES || [];
+const PLUS_ANIMATIONS = window.LINKB_PLUS_ANIMATIONS || [];
 
 // Fotos de perfil (Supabase Storage)
 const AVATAR_BUCKET = "avatars";
@@ -43,6 +51,8 @@ const SCROLL = window.matchMedia("(prefers-reduced-motion: reduce)").matches
 let currentUser = null;
 let profile = null; // linha do banco
 let profileBase = null; // últimos valores salvos (para saber se mudou)
+let appearance = { theme: "midnight", animation: "none" }; // aparência em edição
+let isPlus = false; // assinatura ativa (my_is_plus no banco)
 let pendingAvatar = null; // foto escolhida, ainda não salva
 let unsavedUpload = null; // { path, url } de uma foto enviada e ainda não salva
 let cards = []; // cards de link, na ordem da tela
@@ -162,6 +172,20 @@ async function loadProfile() {
   }
 
   profile = data;
+
+  // Plano da conta: se falhar, tratamos como gratuito (o banco bloqueia mesmo assim)
+  try {
+    const { data: plus, error: plusError } = await db.rpc("my_is_plus");
+    isPlus = !plusError && !!plus;
+  } catch (err) {
+    console.error(err);
+    isPlus = false;
+  }
+
+  appearance = {
+    theme: themeIds().includes(data.theme) ? data.theme : "midnight",
+    animation: animationIds().includes(data.animation) ? data.animation : "none",
+  };
   $("who").textContent = "@" + profile.username;
   $("delete-username").textContent = profile.username;
   $("public-link").href = publicUrl();
@@ -174,6 +198,7 @@ async function loadProfile() {
 
   profileBase = readProfile();
   renderAvatar();
+  renderAppearance();
   updateProfileUI();
 }
 
@@ -183,6 +208,8 @@ function readProfile() {
     bio: $("bio").value.trim() || null,
     avatar_url: pendingAvatar,
     accent_color: $("accent_color").value,
+    theme: appearance.theme,
+    animation: appearance.animation,
   };
 }
 
@@ -212,11 +239,137 @@ function renderAvatar() {
 function updateProfileUI() {
   const dirty = profileDirty();
   const status = $("profile-status");
-  $("profile-save").disabled = !dirty;
-  $("profile-save").classList.toggle("dirty", dirty);
+  const appearanceStatus = $("appearance-status");
 
-  if (dirty) setStatus(status, "Alterações não salvas", "warn");
-  else if (status.dataset.kind === "warn") setStatus(status, "", "");
+  for (const btn of [$("profile-save"), $("appearance-save")]) {
+    btn.disabled = !dirty;
+    btn.classList.toggle("dirty", dirty);
+  }
+
+  if (dirty) {
+    setStatus(status, "Alterações não salvas", "warn");
+    if (!["ok", "error"].includes(appearanceStatus.dataset.kind))
+      setStatus(appearanceStatus, "Alterações não salvas", "warn");
+  } else {
+    if (status.dataset.kind === "warn") setStatus(status, "", "");
+    if (appearanceStatus.dataset.kind === "warn")
+      setStatus(appearanceStatus, "", "");
+  }
+}
+
+// ----- Aparência: temas e animações -----
+function buildAppearanceOptions() {
+  const grid = $("theme-options");
+  const row = $("animation-options");
+  grid.replaceChildren();
+  row.replaceChildren();
+
+  THEMES.forEach(([id, label]) => {
+    const plus = PLUS_THEMES.includes(id);
+    const btn = el("button", "theme-option" + (plus ? " is-plus" : ""));
+    btn.type = "button";
+    btn.dataset.theme = id;
+    btn.setAttribute("aria-label", "Tema " + label + (plus ? " (Plus)" : ""));
+    btn.append(
+      el("span", "theme-swatch theme-swatch--" + id),
+      el("span", "", label),
+    );
+    if (plus) btn.append(el("span", "plus-badge", "Plus"));
+    btn.addEventListener("click", () => {
+      if (plus && !isPlus) {
+        flashStatus(
+          $("appearance-status"),
+          "Esse fundo é exclusivo do LinkB Plus.",
+          "error",
+          4000,
+          updateProfileUI,
+        );
+        return;
+      }
+      appearance.theme = id;
+      renderAppearance();
+      updateProfileUI();
+    });
+    grid.append(btn);
+  });
+
+  const animationIcons = {
+    none: "ph-prohibit",
+    fade: "ph-circle",
+    rise: "ph-arrow-up",
+    pop: "ph-arrows-out",
+  };
+  ANIMATIONS.forEach(([id, label]) => {
+    const plus = PLUS_ANIMATIONS.includes(id);
+    const btn = el("button", "animation-option" + (plus ? " is-plus" : ""));
+    btn.type = "button";
+    btn.dataset.animation = id;
+    btn.setAttribute("aria-pressed", "false");
+    btn.setAttribute("aria-label", label + (plus ? " (Plus)" : ""));
+    btn.append(icon(animationIcons[id] || "ph-circle"), el("span", "", label));
+    if (plus) {
+      btn.append(icon("ph-lock-key"));
+      btn.append(el("span", "plus-badge", "Plus"));
+    }
+    btn.addEventListener("click", () => {
+      if (plus && !isPlus) {
+        flashStatus(
+          $("appearance-status"),
+          "Essa animação é exclusiva do LinkB Plus.",
+          "error",
+          4000,
+          updateProfileUI,
+        );
+        return;
+      }
+      appearance.animation = id;
+      renderAppearance();
+      updateProfileUI();
+    });
+    row.append(btn);
+  });
+}
+
+function renderAppearance() {
+  if (!$("theme-options").childElementCount) buildAppearanceOptions();
+
+  $("plus-note").hidden = isPlus;
+
+  $("theme-options").querySelectorAll(".theme-option").forEach((btn) => {
+    btn.setAttribute("aria-pressed", String(btn.dataset.theme === appearance.theme));
+    btn.setAttribute(
+      "aria-disabled",
+      String(PLUS_THEMES.includes(btn.dataset.theme) && !isPlus),
+    );
+  });
+  $("animation-options").querySelectorAll(".animation-option").forEach((btn) => {
+    btn.setAttribute(
+      "aria-pressed",
+      String(btn.dataset.animation === appearance.animation),
+    );
+    btn.setAttribute(
+      "aria-disabled",
+      String(PLUS_ANIMATIONS.includes(btn.dataset.animation) && !isPlus),
+    );
+  });
+
+  const preview = $("appearance-preview");
+  preview.dataset.theme = appearance.theme;
+
+  // A prévia acompanha a cor de destaque que está sendo editada
+  const accent = /^#[0-9a-f]{6}$/i.test($("accent_color").value)
+    ? $("accent_color").value
+    : "#6366f1";
+  const r = parseInt(accent.slice(1, 3), 16);
+  const g = parseInt(accent.slice(3, 5), 16);
+  const b = parseInt(accent.slice(5, 7), 16);
+  preview.style.setProperty("--accent", accent);
+  preview.style.setProperty("--accent-glow", `rgba(${r}, ${g}, ${b}, 0.25)`);
+
+  // Trocar o atributo reinicia a animação para a pessoa ver de novo
+  preview.dataset.animation = "";
+  void preview.offsetWidth;
+  preview.dataset.animation = appearance.animation;
 }
 
 $("display_name").addEventListener("input", () => {
@@ -224,7 +377,10 @@ $("display_name").addEventListener("input", () => {
   updateProfileUI();
 });
 $("bio").addEventListener("input", updateProfileUI);
-$("accent_color").addEventListener("input", updateProfileUI);
+$("accent_color").addEventListener("input", () => {
+  renderAppearance();
+  updateProfileUI();
+});
 
 // ----- Arquivos de foto no Storage -----
 function storagePathFromUrl(url) {
@@ -421,15 +577,18 @@ $("avatar-remove").addEventListener("click", () => {
   closeAvatarPop(true);
 });
 
-// ----- Salvar perfil -----
-$("profile-save").addEventListener("click", async () => {
+// ----- Salvar perfil (botão do perfil e da aparência usam a mesma ação) -----
+async function saveProfile() {
   if (!profileDirty()) return;
   const values = readProfile();
   const oldAvatar = profileBase.avatar_url;
   const status = $("profile-status");
+  const appearanceStatus = $("appearance-status");
 
-  $("profile-save").disabled = true;
+  for (const btn of [$("profile-save"), $("appearance-save")])
+    btn.disabled = true;
   setStatus(status, "Salvando...", "");
+  setStatus(appearanceStatus, "Salvando...", "");
 
   const { error } = await db
     .from("profiles")
@@ -439,13 +598,14 @@ $("profile-save").addEventListener("click", async () => {
   if (error) {
     console.error(error);
     updateProfileUI();
-    flashStatus(
-      status,
-      "Não foi possível salvar.",
-      "error",
-      4000,
-      updateProfileUI,
-    );
+    for (const box of [status, appearanceStatus])
+      flashStatus(
+        box,
+        "Não foi possível salvar.",
+        "error",
+        4000,
+        updateProfileUI,
+      );
     return;
   }
 
@@ -457,8 +617,12 @@ $("profile-save").addEventListener("click", async () => {
     removeStoredFile(storagePathFromUrl(oldAvatar));
 
   updateProfileUI();
-  flashStatus(status, "Salvo", "ok");
-});
+  for (const box of [status, appearanceStatus])
+    flashStatus(box, "Salvo", "ok", 2200, updateProfileUI);
+}
+
+$("profile-save").addEventListener("click", saveProfile);
+$("appearance-save").addEventListener("click", saveProfile);
 
 // ----- Copiar link -----
 let copyTimer = null;

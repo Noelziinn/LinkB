@@ -4,11 +4,15 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Entrar | LinkB</title>
-    <link rel="shortcut icon" href="images/favicon.ico" type="image/x-icon" />
-    <link rel="stylesheet" href="style.css" />
-    <link rel="stylesheet" href="site.css" />
-    <link rel="stylesheet" href="auth.css" />
-    <link rel="stylesheet" href="login.css" />
+    <link
+      rel="shortcut icon"
+      href="assets/images/favicon.ico"
+      type="image/x-icon"
+    />
+    <link rel="stylesheet" href="assets/css/base.css" />
+    <link rel="stylesheet" href="assets/css/layout.css" />
+    <link rel="stylesheet" href="assets/css/auth.css" />
+    <link rel="stylesheet" href="assets/css/login.css" />
     <script src="https://unpkg.com/@phosphor-icons/web@2.1.1"></script>
   </head>
   <body>
@@ -16,7 +20,7 @@
       <!-- Lado esquerdo (só em telas grandes) -->
       <section class="auth-aside">
         <a class="brand brand-lg" href="index.html">
-          <img class="brand-logo" src="logo.png" alt="" />
+          <img class="brand-logo" src="assets/images/logo.png" alt="" />
           <span class="brand-name">LinkB</span>
         </a>
         <h2>
@@ -44,7 +48,7 @@
           class="brand brand-center brand-lg auth-brand-mobile"
           href="index.html"
         >
-          <img class="brand-logo" src="logo.png" alt="" />
+          <img class="brand-logo" src="assets/images/logo.png" alt="" />
           <span class="brand-name">LinkB</span>
         </a>
 
@@ -196,9 +200,9 @@
 
     <!-- Biblioteca do Supabase (versão fixa) -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.0/dist/umd/supabase.min.js"></script>
-    <script src="js/config.js"></script>
-    <script src="js/supabase.js"></script>
-    <script src="js/auth.js"></script>
+    <script src="assets/js/core/config.js"></script>
+    <script src="assets/js/core/supabase.js"></script>
+    <script src="assets/js/pages/auth.js"></script>
     <!-- Cloudflare Turnstile: precisa vir DEPOIS do auth.js -->
     <script
       src="https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onloadTurnstileCallback&render=explicit"

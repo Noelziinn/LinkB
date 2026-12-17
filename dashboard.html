@@ -4,11 +4,16 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Painel | LinkB</title>
-    <link rel="shortcut icon" href="images/favicon.ico" type="image/x-icon" />
-    <link rel="stylesheet" href="style.css" />
-    <link rel="stylesheet" href="site.css" />
-    <link rel="stylesheet" href="auth.css" />
-    <link rel="stylesheet" href="dashboard.css" />
+    <link
+      rel="shortcut icon"
+      href="assets/images/favicon.ico"
+      type="image/x-icon"
+    />
+    <link rel="stylesheet" href="assets/css/base.css" />
+    <link rel="stylesheet" href="assets/css/layout.css" />
+    <link rel="stylesheet" href="assets/css/auth.css" />
+    <link rel="stylesheet" href="assets/css/dashboard.css" />
+    <link rel="stylesheet" href="assets/css/themes.css" />
     <script src="https://unpkg.com/@phosphor-icons/web@2.1.1"></script>
   </head>
   <body class="dash">
@@ -17,7 +22,7 @@
       <header class="dash-header">
         <div class="dash-title">
           <a href="index.html" aria-label="LinkB, página inicial">
-            <img class="dash-logo" src="logo.png" alt="" />
+            <img class="dash-logo" src="assets/images/logo.png" alt="" />
           </a>
           <div class="dash-title-text">
             <h1>Painel</h1>
@@ -129,6 +134,66 @@
         </div>
       </section>
 
+      <!-- Aparência: fundo e animação da página pública -->
+      <section class="appearance-section" aria-label="Aparência da página">
+        <div class="section-head">
+          <h2>Aparência</h2>
+        </div>
+        <p class="section-hint">
+          Escolha o fundo e a animação da sua página. Tudo pode ser alterado
+          quando quiser.
+        </p>
+        <p id="plus-note" class="plus-note" hidden>
+          <i class="ph ph-sparkle"></i>
+          Itens com o selo <strong>Plus</strong> são exclusivos do LinkB Plus.
+          Em breve.
+        </p>
+
+        <h3 class="appearance-label">Fundo</h3>
+        <div
+          class="appearance-grid"
+          id="theme-options"
+          role="group"
+          aria-label="Tema de fundo"
+        ></div>
+
+        <h3 class="appearance-label">Animação dos links</h3>
+        <div
+          class="animation-row"
+          id="animation-options"
+          role="group"
+          aria-label="Animação dos links"
+        ></div>
+
+        <div class="appearance-preview-wrap">
+          <span class="preview-label">Prévia</span>
+          <div class="appearance-preview" id="appearance-preview" aria-hidden="true">
+            <div class="appearance-preview__avatar">S</div>
+            <div class="appearance-preview__name">Seu nome</div>
+            <div class="appearance-preview__link">
+              <i class="ph ph-rocket-launch"></i>Meu link principal
+              <i class="ph ph-arrow-up-right"></i>
+            </div>
+            <div class="appearance-preview__link">
+              <i class="ph ph-instagram-logo"></i>Instagram
+              <i class="ph ph-arrow-up-right"></i>
+            </div>
+          </div>
+        </div>
+
+        <div class="appearance-actions">
+          <span id="appearance-status" class="save-status" role="status"></span>
+          <button
+            id="appearance-save"
+            type="button"
+            class="btn-save"
+            disabled
+          >
+            Salvar aparência
+          </button>
+        </div>
+      </section>
+
       <!-- Links -->
       <section class="links-section" aria-label="Seus links">
         <div class="section-head">
@@ -204,8 +269,9 @@
     </dialog>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.0/dist/umd/supabase.min.js"></script>
-    <script src="js/supabase.js"></script>
-    <script src="js/menu.js"></script>
-    <script src="js/dashboard.js"></script>
+    <script src="assets/js/core/supabase.js"></script>
+    <script src="assets/js/core/appearance.js"></script>
+    <script src="assets/js/ui/menu.js"></script>
+    <script src="assets/js/pages/dashboard.js"></script>
   </body>
 </html>
