@@ -13,6 +13,7 @@
     <link rel="stylesheet" href="assets/css/layout.css" />
     <link rel="stylesheet" href="assets/css/auth.css" />
     <link rel="stylesheet" href="assets/css/dashboard.css" />
+    <link rel="stylesheet" href="assets/css/identity.css" />
     <link rel="stylesheet" href="assets/css/themes.css" />
     <script src="https://unpkg.com/@phosphor-icons/web@2.1.1"></script>
   </head>
@@ -140,8 +141,8 @@
           <h2>Aparência</h2>
         </div>
         <p class="section-hint">
-          Escolha o fundo e a animação da sua página. Tudo pode ser alterado
-          quando quiser.
+          Escolha o fundo, a foto, o estilo dos links e a animação da sua
+          página. Tudo pode ser alterado quando quiser.
         </p>
         <p id="plus-note" class="plus-note" hidden>
           <i class="ph ph-sparkle"></i>
@@ -155,6 +156,44 @@
           id="theme-options"
           role="group"
           aria-label="Tema de fundo"
+        ></div>
+
+        <h3 class="appearance-label">Foto de fundo</h3>
+        <div class="background-edit">
+          <button id="background-upload" type="button" class="btn-ghost">
+            <i class="ph ph-upload-simple"></i>Enviar imagem
+          </button>
+          <input
+            id="background-file"
+            type="file"
+            accept="image/png,image/jpeg,image/webp"
+            hidden
+          />
+          <input
+            id="background-url"
+            type="text"
+            inputmode="url"
+            autocapitalize="none"
+            spellcheck="false"
+            maxlength="2000"
+            placeholder="Ou cole um link https://..."
+            aria-label="Link da imagem de fundo"
+          />
+          <button id="background-apply" type="button" class="btn-ghost">
+            Usar link
+          </button>
+          <button id="background-remove" type="button" class="btn-ghost">
+            Remover
+          </button>
+        </div>
+        <p id="background-msg" class="save-status" role="status"></p>
+
+        <h3 class="appearance-label">Estilo dos links</h3>
+        <div
+          class="style-row"
+          id="style-options"
+          role="group"
+          aria-label="Estilo dos links"
         ></div>
 
         <h3 class="appearance-label">Animação dos links</h3>

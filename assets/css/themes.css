@@ -14,7 +14,10 @@
 }
 
 body {
-  background-image: var(--theme-bg-image);
+  background-image: var(--profile-bg-image, var(--theme-bg-image));
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
 }
 
 /* ===== Meia-noite (padrão) ===== */
@@ -140,6 +143,51 @@ body {
   color: var(--accent);
 }
 
+/* ===== Céu claro (inspirado no portfólio) ===== */
+[data-theme="sky"] {
+  --bg-dark: #eaf4ff;
+  --card-bg: rgba(255, 255, 255, 0.86);
+  --card-border: rgba(47, 124, 246, 0.18);
+  --card-hover: rgba(255, 255, 255, 1);
+  --text-main: #102a4c;
+  --text-muted: #55718f;
+  --theme-bg-image:
+    radial-gradient(circle at 20% 0%, rgba(96, 165, 250, 0.28), transparent 55%),
+    radial-gradient(
+      circle at 85% 90%,
+      rgba(191, 219, 254, 0.7),
+      transparent 45%
+    );
+}
+
+/* ===== Natureza ===== */
+[data-theme="nature"] {
+  --bg-dark: #0e2016;
+  --card-bg: rgba(255, 255, 255, 0.07);
+  --card-border: rgba(190, 220, 180, 0.24);
+  --card-hover: rgba(255, 255, 255, 0.13);
+  --text-main: #f3f8ee;
+  --text-muted: #b9cbb4;
+  --theme-bg-image:
+    radial-gradient(circle at 20% 0%, rgba(53, 112, 66, 0.55), transparent 55%),
+    radial-gradient(
+      circle at 85% 95%,
+      rgba(163, 177, 101, 0.25),
+      transparent 48%
+    );
+}
+
+/* ===== Minimalista ===== */
+[data-theme="mono"] {
+  --bg-dark: #f7f7f5;
+  --card-bg: rgba(255, 255, 255, 0.9);
+  --card-border: rgba(20, 20, 20, 0.14);
+  --card-hover: rgba(255, 255, 255, 1);
+  --text-main: #171717;
+  --text-muted: #6b6b6b;
+  --theme-bg-image: none;
+}
+
 /* ===== Animações de entrada ===== */
 @keyframes lb-fade {
   from {
@@ -219,6 +267,103 @@ body {
 }
 [data-animation] .links > .link-card:nth-child(n + 6) {
   --lb-delay: 0.36s;
+}
+
+/* ===== Estilos dos links ===== */
+
+/* Pills azul (padrão) */
+[data-link-style="pills"] .link-card {
+  border-radius: 999px;
+  padding: 14px 20px;
+  box-shadow: 0 6px 20px -10px rgba(0, 0, 0, 0.35);
+}
+
+[data-link-style="pills"] .link-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px -10px var(--accent-glow);
+}
+
+/* Cards com seta circular */
+[data-link-style="arrow"] .link-card {
+  background: rgba(16, 38, 26, 0.86);
+  border-color: rgba(255, 255, 255, 0.14);
+  border-radius: 12px;
+  color: #f6f7f2;
+  padding: 13px 14px;
+}
+
+[data-link-style="arrow"] .link-card:hover {
+  background: rgba(24, 54, 36, 0.92);
+  border-color: rgba(255, 255, 255, 0.25);
+}
+
+[data-link-style="arrow"] .link-card .arrow {
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #f97316;
+  color: #1a1a1a;
+  opacity: 1;
+  font-size: 0.9rem;
+}
+
+[data-link-style="arrow"] .link-card i:first-child {
+  color: #d8e5cf;
+}
+
+/* Minimalista com linha fina */
+[data-link-style="minimal"] .link-card {
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--text-main) 22%, transparent);
+  border-radius: 0;
+  padding: 15px 8px;
+  justify-content: center;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+[data-link-style="minimal"] .link-card i {
+  display: none;
+}
+
+[data-link-style="minimal"] .link-card:hover {
+  background: transparent;
+  border-bottom-color: var(--accent);
+  transform: none;
+  color: var(--accent);
+}
+
+/* Bloco com ícone grande */
+[data-link-style="block"] .link-card {
+  padding: 16px;
+  min-height: 82px;
+  border-radius: 16px;
+  gap: 14px;
+}
+
+[data-link-style="block"] .link-card > i:first-child {
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+  color: var(--accent);
+  font-size: 1.5rem;
+}
+
+[data-link-style="block"] .link-card .arrow {
+  opacity: 0.7;
 }
 
 @media (prefers-reduced-motion: reduce) {

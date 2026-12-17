@@ -14,15 +14,12 @@
     <title>LinkB | Todos os seus links em uma página só</title>
     <meta
       name="description"
-      content="Crie sua página de links na bio em minutos. Um único link para compartilhar tudo o que você faz."
+      content="Crie sua página de links na bio em minutos. Um único endereço com tudo o que você faz — do seu jeito."
     />
-    <meta
-      property="og:title"
-      content="LinkB | Todos os seus links em uma página só"
-    />
+    <meta property="og:title" content="LinkB | Todos os seus links em uma página só" />
     <meta
       property="og:description"
-      content="Crie sua página de links na bio em minutos. Um único link para compartilhar tudo o que você faz."
+      content="Crie sua página de links na bio em minutos. Um único endereço com tudo o que você faz — do seu jeito."
     />
     <link
       rel="shortcut icon"
@@ -32,108 +29,122 @@
     <link rel="stylesheet" href="assets/css/base.css" />
     <link rel="stylesheet" href="assets/css/layout.css" />
     <link rel="stylesheet" href="assets/css/landing.css" />
+    <link rel="stylesheet" href="assets/css/identity.css" />
     <script src="https://unpkg.com/@phosphor-icons/web@2.1.1"></script>
   </head>
   <body class="landing">
     <main class="lp">
-      <!-- Topo -->
       <section class="hero">
         <div class="hero-text">
-          <span class="pill">Link na bio grátis</span>
+          <span class="pill">LINK NA BIO • GRÁTIS</span>
           <h1>
-            Todos os seus links <span class="grad">em uma página só.</span>
+            Tudo que você faz, <span class="grad">em uma página.</span>
           </h1>
           <p class="lead">
-            Crie a sua página em minutos e compartilhe um único endereço com
-            tudo o que você faz: portfólio, redes, loja, contato.
+            Crie sua página em minutos e compartilhe um único endereço com seu
+            portfólio, redes, loja e contato. Com a sua cara, claro.
           </p>
-          <div class="cta-row">
-            <a class="btn-cta primary cta-main" href="login.html#cadastro"
-              >Criar minha página</a
-            >
-            <a class="btn-cta ghost cta-second" href="login.html"
-              >Já tenho conta</a
-            >
+
+          <div class="hero-tags" aria-label="Vantagens rápidas">
+            <span>Sem cartão</span>
+            <span>Pronto em minutos</span>
+            <span>Seu estilo</span>
           </div>
-          <p class="hint cta-hint">Sem cartão. Leva menos de um minuto.</p>
+
+          <div class="cta-row">
+            <a class="btn-cta primary cta-main" href="login.html#cadastro">
+              Criar minha página <i class="ph ph-arrow-right"></i>
+            </a>
+            <a class="btn-cta ghost cta-second" href="login.html">
+              Já tenho conta
+            </a>
+          </div>
+          <p class="hint cta-hint">Leva menos de um minuto.</p>
+
+          <div class="hero-stats">
+            <div><strong>30</strong><span>links grátis</span></div>
+            <div><strong>9</strong><span>temas</span></div>
+            <div><strong>4</strong><span>estilos de link</span></div>
+          </div>
         </div>
 
-        <!-- Exemplo ilustrativo de uma página criada no LinkB -->
-        <div class="hero-demo">
-          <div
-            class="phone"
-            role="img"
-            aria-label="Exemplo de uma página do LinkB com três links"
-          >
-            <div class="demo-avatar">S</div>
-            <div class="demo-name">Seu Nome</div>
-            <div class="demo-handle">/seunome</div>
+        <div class="hero-art">
+          <div class="art-ring"></div>
+          <img
+            class="art-avatar"
+            src="assets/images/perfil.png"
+            alt="Ilustração do Noel"
+          />
+          <span class="art-badge art-badge--code"><i class="ph ph-code"></i></span>
+          <span class="art-badge art-badge--link">
+            <i class="ph ph-link"></i> LinkB
+          </span>
+          <span class="art-badge art-badge--star"><i class="ph ph-sparkle"></i></span>
 
-            <div class="link-card featured">
+          <div class="art-card">
+            <div class="art-card__head">
+              <img src="assets/images/logo.png" alt="" />
+              <span><strong>Noel Scott</strong><small>@noelziinn</small></span>
+              <i class="ph ph-dots-three-vertical"></i>
+            </div>
+            <div class="art-card__link">
               <i class="ph ph-rocket-launch"></i>
-              <div class="link-text">
-                <strong>Meu portfólio</strong>
-                <span>Veja meus trabalhos</span>
-              </div>
-              <i class="ph ph-arrow-up-right arrow"></i>
+              <span><strong>Meu portfólio</strong><small>Veja meus projetos</small></span>
+              <i class="ph ph-arrow-up-right"></i>
             </div>
-
-            <div class="link-card">
+            <div class="art-card__link">
               <i class="ph ph-instagram-logo"></i>
-              <span>Instagram</span>
-              <i class="ph ph-arrow-up-right arrow"></i>
+              <span><strong>Instagram</strong></span>
+              <i class="ph ph-arrow-up-right"></i>
             </div>
-
-            <div class="link-card">
-              <i class="ph ph-whatsapp-logo"></i>
-              <span>Fale comigo no WhatsApp</span>
-              <i class="ph ph-arrow-up-right arrow"></i>
+            <div class="art-card__link">
+              <i class="ph ph-github-logo"></i>
+              <span><strong>GitHub</strong></span>
+              <i class="ph ph-arrow-up-right"></i>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- Motivos -->
       <section class="features" aria-label="Vantagens">
         <article class="feature">
-          <i class="ph ph-lightning"></i>
+          <span class="feature-icon"><i class="ph ph-lightning"></i></span>
           <h3>Pronta em minutos</h3>
           <p>
-            Crie a conta, escolha seu nome de usuário e adicione seus links. Sem
+            Crie a conta, escolha seu usuário e adicione seus links. Sem
             programar, sem complicação.
           </p>
         </article>
         <article class="feature">
-          <i class="ph ph-palette"></i>
-          <h3>Com a sua cara</h3>
+          <span class="feature-icon"><i class="ph ph-palette"></i></span>
+          <h3>Do seu jeito</h3>
           <p>
-            Escolha a cor de destaque, ponha foto e bio, destaque o link mais
-            importante e organize a ordem como quiser.
+            Foto de fundo, nove temas, quatro estilos de link, cores e ordem
+            livre. A página é sua.
           </p>
         </article>
         <article class="feature">
-          <i class="ph ph-shield-check"></i>
+          <span class="feature-icon"><i class="ph ph-shield-check"></i></span>
           <h3>Você no controle</h3>
           <p>
-            Oculte um link sem apagar, edite quando quiser e exclua a sua conta
-            a qualquer momento.
+            Oculte um link sem apagar, edite quando quiser e exclua sua conta a
+            qualquer momento.
           </p>
         </article>
       </section>
 
-      <!-- Convite final -->
       <section class="final-cta">
+        <span class="pill">SEU LINK, SUA HISTÓRIA</span>
         <h2>Pronto para ter a sua?</h2>
         <p>
           Seu endereço fica no formato <strong>/seunome</strong>, fácil de
           colocar na bio de qualquer rede.
         </p>
-        <a class="btn-cta primary cta-main" href="login.html#cadastro"
-          >Criar minha página</a
-        >
+        <a class="btn-cta primary cta-main" href="login.html#cadastro">
+          Criar minha página <i class="ph ph-arrow-right"></i>
+        </a>
       </section>
 
-      <!-- Rodapé -->
       <footer class="lp-footer">
         <p class="footer-links">
           <a href="termos.html">Termos</a>

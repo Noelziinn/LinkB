@@ -3,6 +3,7 @@ const $ = (id) => document.getElementById(id);
 // Ids válidos vêm de assets/js/core/appearance.js (carregado antes)
 const THEME_IDS = (window.LINKB_THEMES || []).map(([id]) => id);
 const ANIMATION_IDS = (window.LINKB_ANIMATIONS || []).map(([id]) => id);
+const STYLE_IDS = (window.LINKB_LINK_STYLES || []).map(([id]) => id);
 
 function showState(text, withHomeLink = false) {
   const el = $("state");
@@ -42,6 +43,22 @@ function applyAppearance(profile) {
   root.dataset.animation = ANIMATION_IDS.includes(profile.animation)
     ? profile.animation
     : "none";
+  root.dataset.linkStyle = STYLE_IDS.includes(profile.link_style)
+    ? profile.link_style
+    : "pills";
+
+  root.style.removeProperty("--profile-bg-image");
+  const url = profile.background_url;
+  if (isSafeUrl(url) && url.length <= 2000 && !/["'()]/i.test(url)) {
+    const overlay =
+      root.dataset.theme === "paper" || root.dataset.theme === "mono"
+        ? "rgba(244, 244, 245, 0.78)"
+        : "rgba(9, 9, 11, 0.55)";
+    root.style.setProperty(
+      "--profile-bg-image",
+      `linear-gradient(${overlay}, ${overlay}), url("${url}")`,
+    );
+  }
 }
 
 function renderAvatar(profile) {
@@ -132,13 +149,22 @@ async function init() {
     return showState("Página não encontrada.", true);
   }
 
-  const { data: profile, error } = await db
+  const baseFields =
+    "id, username, display_name, bio, avatar_url, accent_color, theme, animation";
+  let { data: profile, error } = await db
     .from("profiles")
-    .select(
-      "id, username, display_name, bio, avatar_url, accent_color, theme, animation",
-    )
+    .select(`${baseFields}, link_style, background_url`)
     .eq("username", username)
     .maybeSingle();
+
+  // Banco ainda sem a migration 0009: segue com os campos antigos
+  if (error && /link_style|background_url/i.test(error.message || "")) {
+    ({ data: profile, error } = await db
+      .from("profiles")
+      .select(baseFields)
+      .eq("username", username)
+      .maybeSingle());
+  }
 
   if (error) {
     console.error(error);

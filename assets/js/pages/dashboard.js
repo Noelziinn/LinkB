@@ -9,6 +9,14 @@ const themeIds = () => THEMES.map(([id]) => id);
 const animationIds = () => ANIMATIONS.map(([id]) => id);
 const PLUS_THEMES = window.LINKB_PLUS_THEMES || [];
 const PLUS_ANIMATIONS = window.LINKB_PLUS_ANIMATIONS || [];
+const STYLES = window.LINKB_LINK_STYLES || [];
+const styleIds = () => STYLES.map(([id]) => id);
+
+// Fotos de fundo (bucket separado do de avatares)
+const BACKGROUND_BUCKET = "backgrounds";
+const BACKGROUND_TYPES = ["image/jpeg", "image/png", "image/webp"];
+const BACKGROUND_MAX_INPUT = 8 * 1024 * 1024;
+const BACKGROUND_WIDTH = 1600;
 
 // Fotos de perfil (Supabase Storage)
 const AVATAR_BUCKET = "avatars";
@@ -51,8 +59,15 @@ const SCROLL = window.matchMedia("(prefers-reduced-motion: reduce)").matches
 let currentUser = null;
 let profile = null; // linha do banco
 let profileBase = null; // últimos valores salvos (para saber se mudou)
-let appearance = { theme: "midnight", animation: "none" }; // aparência em edição
+let appearance = {
+  theme: "midnight",
+  animation: "none",
+  link_style: "pills",
+  background_url: null,
+}; // aparência em edição
 let isPlus = false; // assinatura ativa (my_is_plus no banco)
+let pendingBackground = null; // foto de fundo escolhida, ainda não salva
+let unsavedBackground = null; // { path, url } enviada e ainda não salva
 let pendingAvatar = null; // foto escolhida, ainda não salva
 let unsavedUpload = null; // { path, url } de uma foto enviada e ainda não salva
 let cards = []; // cards de link, na ordem da tela
@@ -185,7 +200,14 @@ async function loadProfile() {
   appearance = {
     theme: themeIds().includes(data.theme) ? data.theme : "midnight",
     animation: animationIds().includes(data.animation) ? data.animation : "none",
+    link_style: styleIds().includes(data.link_style)
+      ? data.link_style
+      : "pills",
+    background_url: /^https?:\/\//i.test(data.background_url || "")
+      ? data.background_url
+      : null,
   };
+  pendingBackground = appearance.background_url;
   $("who").textContent = "@" + profile.username;
   $("delete-username").textContent = profile.username;
   $("public-link").href = publicUrl();
@@ -210,6 +232,8 @@ function readProfile() {
     accent_color: $("accent_color").value,
     theme: appearance.theme,
     animation: appearance.animation,
+    link_style: appearance.link_style,
+    background_url: pendingBackground,
   };
 }
 
@@ -328,6 +352,27 @@ function buildAppearanceOptions() {
     });
     row.append(btn);
   });
+
+  const styleIcons = {
+    pills: "ph-pill",
+    arrow: "ph-arrow-circle-right",
+    minimal: "ph-minus",
+    block: "ph-squares-four",
+  };
+  $("style-options").replaceChildren();
+  STYLES.forEach(([id, label]) => {
+    const btn = el("button", "style-option");
+    btn.type = "button";
+    btn.dataset.style = id;
+    btn.setAttribute("aria-pressed", "false");
+    btn.append(icon(styleIcons[id] || "ph-link"), el("span", "", label));
+    btn.addEventListener("click", () => {
+      appearance.link_style = id;
+      renderAppearance();
+      updateProfileUI();
+    });
+    $("style-options").append(btn);
+  });
 }
 
 function renderAppearance() {
@@ -353,8 +398,16 @@ function renderAppearance() {
     );
   });
 
+  $("style-options").querySelectorAll(".style-option").forEach((btn) => {
+    btn.setAttribute(
+      "aria-pressed",
+      String(btn.dataset.style === appearance.link_style),
+    );
+  });
+
   const preview = $("appearance-preview");
   preview.dataset.theme = appearance.theme;
+  preview.dataset.linkStyle = appearance.link_style;
 
   // A prévia acompanha a cor de destaque que está sendo editada
   const accent = /^#[0-9a-f]{6}$/i.test($("accent_color").value)
@@ -365,6 +418,23 @@ function renderAppearance() {
   const b = parseInt(accent.slice(5, 7), 16);
   preview.style.setProperty("--accent", accent);
   preview.style.setProperty("--accent-glow", `rgba(${r}, ${g}, ${b}, 0.25)`);
+
+  preview.style.removeProperty("--profile-bg-image");
+  if (
+    pendingBackground &&
+    /^https?:\/\//i.test(pendingBackground) &&
+    pendingBackground.length <= 2000 &&
+    !/["'()]/i.test(pendingBackground)
+  ) {
+    const overlay =
+      appearance.theme === "paper" || appearance.theme === "mono"
+        ? "rgba(244, 244, 245, 0.78)"
+        : "rgba(9, 9, 11, 0.55)";
+    preview.style.setProperty(
+      "--profile-bg-image",
+      `linear-gradient(${overlay}, ${overlay}), url("${pendingBackground}")`,
+    );
+  }
 
   // Trocar o atributo reinicia a animação para a pessoa ver de novo
   preview.dataset.animation = "";
@@ -383,8 +453,8 @@ $("accent_color").addEventListener("input", () => {
 });
 
 // ----- Arquivos de foto no Storage -----
-function storagePathFromUrl(url) {
-  const marker = `/storage/v1/object/public/${AVATAR_BUCKET}/`;
+function storagePathFromUrl(url, bucket = AVATAR_BUCKET) {
+  const marker = `/storage/v1/object/public/${bucket}/`;
   const i = (url || "").indexOf(marker);
   if (i === -1) return null;
   try {
@@ -396,9 +466,9 @@ function storagePathFromUrl(url) {
   }
 }
 
-async function removeStoredFile(path) {
+async function removeStoredFile(path, bucket = AVATAR_BUCKET) {
   if (!path) return;
-  const { error } = await db.storage.from(AVATAR_BUCKET).remove([path]);
+  const { error } = await db.storage.from(bucket).remove([path]);
   if (error) console.error(error);
 }
 
@@ -412,15 +482,25 @@ async function dropUnsavedUpload() {
 
 // Apaga todas as fotos da pessoa (usado ao excluir a conta)
 async function deleteMyAvatarFiles() {
-  try {
-    const folder = db.storage.from(AVATAR_BUCKET);
-    const { data } = await folder.list(currentUser.id, { limit: 100 });
-    if (data && data.length) {
-      await folder.remove(data.map((f) => `${currentUser.id}/${f.name}`));
+  for (const bucket of [AVATAR_BUCKET, BACKGROUND_BUCKET]) {
+    try {
+      const folder = db.storage.from(bucket);
+      const { data } = await folder.list(currentUser.id, { limit: 100 });
+      if (data && data.length) {
+        await folder.remove(data.map((f) => `${currentUser.id}/${f.name}`));
+      }
+    } catch (err) {
+      console.error(err);
     }
-  } catch (err) {
-    console.error(err);
   }
+}
+
+// Apaga a foto de fundo enviada que nunca chegou a ser salva
+async function dropUnsavedBackground() {
+  if (!unsavedBackground) return;
+  const { path } = unsavedBackground;
+  unsavedBackground = null;
+  await removeStoredFile(path, BACKGROUND_BUCKET);
 }
 
 function loadImage(file) {
@@ -478,6 +558,44 @@ async function uploadAvatar(file) {
   if (error) throw error;
 
   const { data } = db.storage.from(AVATAR_BUCKET).getPublicUrl(path);
+  return { path, url: data.publicUrl };
+}
+
+// Mantém a proporção e limita a largura (fundo não precisa ser quadrado)
+async function resizeForBackground(file) {
+  const img = await loadImage(file);
+  const scale = Math.min(1, BACKGROUND_WIDTH / img.naturalWidth);
+  const w = Math.max(1, Math.round(img.naturalWidth * scale));
+  const h = Math.max(1, Math.round(img.naturalHeight * scale));
+
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+
+  return new Promise((resolve, reject) =>
+    canvas.toBlob(
+      (blob) => (blob ? resolve(blob) : reject(new Error("imagem"))),
+      "image/jpeg",
+      0.85,
+    ),
+  );
+}
+
+async function uploadBackground(file) {
+  if (!BACKGROUND_TYPES.includes(file.type)) throw new Error("tipo");
+  if (file.size > BACKGROUND_MAX_INPUT) throw new Error("tamanho");
+
+  const blob = await resizeForBackground(file);
+  const path = `${currentUser.id}/${Date.now()}.jpg`;
+
+  const { error } = await db.storage.from(BACKGROUND_BUCKET).upload(path, blob, {
+    contentType: "image/jpeg",
+    cacheControl: "31536000",
+  });
+  if (error) throw error;
+
+  const { data } = db.storage.from(BACKGROUND_BUCKET).getPublicUrl(path);
   return { path, url: data.publicUrl };
 }
 
@@ -577,11 +695,83 @@ $("avatar-remove").addEventListener("click", () => {
   closeAvatarPop(true);
 });
 
+// ----- Foto de fundo -----
+$("background-upload").addEventListener("click", () =>
+  $("background-file").click(),
+);
+
+$("background-file").addEventListener("change", async () => {
+  const input = $("background-file");
+  const file = input.files[0];
+  input.value = "";
+  if (!file) return;
+
+  const msg = $("background-msg");
+  const btn = $("background-upload");
+  btn.disabled = true;
+  setStatus(msg, "Enviando...", "");
+
+  try {
+    const uploaded = await uploadBackground(file);
+    await dropUnsavedBackground();
+    unsavedBackground = uploaded;
+    pendingBackground = uploaded.url;
+    $("background-url").value = "";
+    renderAppearance();
+    updateProfileUI();
+    flashStatus(msg, "Foto aplicada", "ok");
+  } catch (err) {
+    console.error(err);
+    const text =
+      err.message === "tipo"
+        ? "Use uma imagem PNG, JPG ou WebP."
+        : err.message === "tamanho"
+          ? "A imagem é grande demais (máximo 8 MB)."
+          : err.message === "imagem"
+            ? "Não foi possível ler essa imagem."
+            : "Não foi possível enviar a imagem. Tente de novo.";
+    setStatus(msg, text, "error");
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+$("background-apply").addEventListener("click", () => {
+  const raw = $("background-url").value.trim();
+  const url = raw ? normalizeUrl(raw) : null;
+
+  if (raw && (!url || url.length > 2000)) {
+    return setStatus($("background-msg"), "Esse link não é válido.", "error");
+  }
+  if (url !== pendingBackground) dropUnsavedBackground();
+  pendingBackground = url;
+  renderAppearance();
+  updateProfileUI();
+  flashStatus($("background-msg"), url ? "Foto aplicada" : "Foto removida", "ok");
+});
+
+$("background-url").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") {
+    e.preventDefault();
+    $("background-apply").click();
+  }
+});
+
+$("background-remove").addEventListener("click", () => {
+  dropUnsavedBackground();
+  pendingBackground = null;
+  $("background-url").value = "";
+  renderAppearance();
+  updateProfileUI();
+  flashStatus($("background-msg"), "Foto removida", "ok");
+});
+
 // ----- Salvar perfil (botão do perfil e da aparência usam a mesma ação) -----
 async function saveProfile() {
   if (!profileDirty()) return;
   const values = readProfile();
   const oldAvatar = profileBase.avatar_url;
+  const oldBackground = profileBase.background_url;
   const status = $("profile-status");
   const appearanceStatus = $("appearance-status");
 
@@ -590,10 +780,19 @@ async function saveProfile() {
   setStatus(status, "Salvando...", "");
   setStatus(appearanceStatus, "Salvando...", "");
 
-  const { error } = await db
+  let { error } = await db
     .from("profiles")
     .update(values)
     .eq("id", currentUser.id);
+
+  // Banco ainda sem a migration 0009: salva só os campos antigos
+  if (error && /link_style|background_url/i.test(error.message || "")) {
+    const { link_style, background_url, ...oldValues } = values;
+    ({ error } = await db
+      .from("profiles")
+      .update(oldValues)
+      .eq("id", currentUser.id));
+  }
 
   if (error) {
     console.error(error);
@@ -615,6 +814,14 @@ async function saveProfile() {
   // a foto antiga (se estava no nosso Storage) já não é usada
   if (oldAvatar && oldAvatar !== values.avatar_url)
     removeStoredFile(storagePathFromUrl(oldAvatar));
+
+  if (unsavedBackground && unsavedBackground.url === values.background_url)
+    unsavedBackground = null;
+  if (oldBackground && oldBackground !== values.background_url)
+    removeStoredFile(
+      storagePathFromUrl(oldBackground, BACKGROUND_BUCKET),
+      BACKGROUND_BUCKET,
+    );
 
   updateProfileUI();
   for (const box of [status, appearanceStatus])

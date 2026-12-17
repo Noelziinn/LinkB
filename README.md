@@ -1,9 +1,13 @@
 # LinkB
 
 Página de "link na bio": cada usuário cria um perfil em `/seunome` com seus
-links, foto, bio, cor de destaque, tema de fundo, animação e ordem dos links.
-Alguns temas/animações são marcados como **Plus**: o bloqueio existe no painel
-e no banco, mas ainda não há cobrança (ver `supabase/README.md`).
+links, foto, bio, cor de destaque, tema de fundo, **foto de fundo**, quatro
+estilos de link, animação e ordem dos links. Alguns temas/animações são
+marcados como **Plus**: o bloqueio existe no painel e no banco, mas ainda não
+há cobrança (ver `supabase/README.md`).
+
+O visual das páginas segue a identidade do portfólio do Noel: base clara
+azulada, tipografia serifada, botões em pílula e cartões arredondados.
 
 - **Site:** https://linkb-bio.vercel.app
 - **Repositório:** https://github.com/Noelziinn/LinkB
@@ -17,7 +21,8 @@ e no banco, mas ainda não há cobrança (ver `supabase/README.md`).
 *.html                 páginas (mantidas na raiz para preservar as URLs)
 api/u.js               Function que entrega u.html com meta tags OG/Twitter
 lib/server-config.js   chaves públicas usadas pela Function
-assets/css/            estilos (base, layout, auth, login, landing, dashboard, public, legal)
+assets/css/            estilos (base, layout, auth, login, landing, dashboard, public, legal,
+                       identity = identidade visual clara, themes = temas/estilos da página pública)
 assets/js/core/        config.js, supabase.js e appearance.js (temas/animações)
 assets/js/ui/          menu.js
 assets/js/pages/       lógica de cada página

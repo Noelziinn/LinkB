@@ -1,0 +1,748 @@
+/* Identidade visual do LinkB — inspirada no portfólio NoelZiinn.
+   Carregue DEPOIS dos CSSs das páginas e ANTES de themes.css (quando houver),
+   para os temas da página pública continuarem mandando nas variáveis. */
+
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Great+Vibes&display=swap");
+
+:root {
+  --ink: #0f2744;
+  --ink-soft: #55718f;
+  --brand: #2f7cf6;
+  --brand-dark: #1657c8;
+
+  --bg-dark: #eaf4ff;
+  --card-bg: rgba(255, 255, 255, 0.86);
+  --card-border: rgba(47, 124, 246, 0.16);
+  --card-hover: #ffffff;
+  --accent: #2f7cf6;
+  --accent-glow: rgba(47, 124, 246, 0.22);
+  --text-main: #0f2744;
+  --text-muted: #55718f;
+
+  --radius: 20px;
+  --shadow: 0 20px 50px -26px rgba(20, 70, 140, 0.45);
+}
+
+* {
+  font-family: "DM Sans", sans-serif;
+}
+
+body {
+  color: var(--text-main);
+  background-color: var(--bg-dark);
+  background-image:
+    radial-gradient(circle at 12% 0%, rgba(96, 165, 250, 0.28), transparent 45%),
+    radial-gradient(circle at 90% 90%, rgba(191, 219, 254, 0.7), transparent 45%);
+  background-attachment: fixed;
+}
+
+a {
+  color: inherit;
+}
+
+/* ===== Logo e menu ===== */
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.brand-top {
+  top: calc(16px + env(safe-area-inset-top, 0px));
+  right: 72px;
+  height: 52px;
+  padding: 6px 16px 6px 8px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: 999px;
+  box-shadow: var(--shadow);
+}
+
+.brand-logo {
+  height: 36px;
+  border-radius: 10px;
+}
+
+.brand-name {
+  font-family: "Playfair Display", serif;
+  font-size: 1.2rem;
+}
+
+.menu-toggle {
+  top: calc(16px + env(safe-area-inset-top, 0px));
+  right: 16px;
+  width: 52px;
+  height: 52px;
+  background: #fff;
+  border: 1px solid var(--card-border);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+  color: var(--brand);
+}
+
+.side-menu {
+  background: #fff;
+  color: var(--ink);
+  border-left: 1px solid var(--card-border);
+}
+
+.menu-item {
+  color: var(--ink);
+  border-radius: 12px;
+}
+
+.menu-item:hover {
+  background: rgba(47, 124, 246, 0.08);
+}
+
+.menu-item.danger {
+  color: #dc2626;
+}
+
+.menu-hint {
+  color: var(--ink-soft);
+}
+
+.footer-links a {
+  color: var(--ink-soft);
+}
+
+.footer1,
+.copy {
+  color: var(--ink-soft);
+}
+
+/* ===== Landing ===== */
+.lp {
+  max-width: 1120px;
+  gap: 64px;
+  padding-top: 24px;
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  align-items: center;
+  gap: 48px;
+  padding: 24px 0 8px;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 14px;
+  background: rgba(47, 124, 246, 0.1);
+  border: 1px solid rgba(47, 124, 246, 0.22);
+  border-radius: 999px;
+  color: var(--brand-dark);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+}
+
+.hero h1 {
+  font-family: "Playfair Display", serif;
+  font-size: clamp(2.5rem, 5.2vw, 4.2rem);
+  line-height: 1.07;
+  letter-spacing: -0.03em;
+  margin: 18px 0 16px;
+}
+
+.hero h1 .grad,
+.auth-aside h2 .grad,
+.final-cta h2 .grad {
+  font-family: "Great Vibes", cursive;
+  color: var(--brand);
+  font-size: 1.16em;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.lead {
+  color: var(--ink-soft);
+  font-size: 1.03rem;
+  line-height: 1.7;
+  max-width: 520px;
+}
+
+.hero-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 22px 0 4px;
+}
+
+.hero-tags span {
+  padding: 7px 14px;
+  background: #fff;
+  border: 1px solid var(--card-border);
+  border-radius: 999px;
+  color: var(--ink-soft);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 22px;
+}
+
+.btn-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 14px 24px;
+  border-radius: 999px;
+  font-size: 0.92rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    background 0.2s ease;
+}
+
+.btn-cta:hover {
+  transform: translateY(-2px);
+}
+
+.btn-cta.primary {
+  background: var(--brand);
+  color: #fff;
+  box-shadow: 0 14px 28px -12px rgba(47, 124, 246, 0.9);
+}
+
+.btn-cta.primary:hover {
+  background: var(--brand-dark);
+}
+
+.btn-cta.ghost {
+  background: #fff;
+  color: var(--ink);
+  border: 1px solid var(--card-border);
+}
+
+.hint {
+  color: var(--ink-soft);
+  font-size: 0.8rem;
+  margin-top: 12px;
+}
+
+.hero-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 28px;
+  margin-top: 28px;
+  padding-top: 22px;
+  border-top: 1px solid rgba(47, 124, 246, 0.16);
+}
+
+.hero-stats strong {
+  display: block;
+  font-family: "Playfair Display", serif;
+  font-size: 1.8rem;
+  color: var(--ink);
+  line-height: 1;
+}
+
+.hero-stats span {
+  display: block;
+  margin-top: 4px;
+  color: var(--ink-soft);
+  font-size: 0.76rem;
+}
+
+.hero-art {
+  position: relative;
+  min-height: 470px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.art-ring {
+  position: absolute;
+  width: 360px;
+  height: 360px;
+  border-radius: 50%;
+  border: 2px dashed rgba(47, 124, 246, 0.28);
+  animation: lb-spin 36s linear infinite;
+}
+
+.art-avatar {
+  position: relative;
+  width: 296px;
+  height: 296px;
+  object-fit: cover;
+  border-radius: 50%;
+  background: #e9ded3;
+  box-shadow: 0 26px 60px -22px rgba(20, 70, 140, 0.5);
+}
+
+.art-badge {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 14px;
+  background: #fff;
+  border: 1px solid var(--card-border);
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+  color: var(--ink);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.art-badge--code {
+  top: 34px;
+  right: 12%;
+  color: var(--brand);
+  font-size: 1.2rem;
+}
+
+.art-badge--link {
+  top: 46%;
+  left: 0;
+}
+
+.art-badge--star {
+  bottom: 96px;
+  right: 4%;
+  color: #f97316;
+  font-size: 1.2rem;
+}
+
+.art-card {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 272px;
+  padding: 14px;
+  background: #fff;
+  border: 1px solid var(--card-border);
+  border-radius: 22px;
+  box-shadow: var(--shadow);
+}
+
+.art-card__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--card-border);
+}
+
+.art-card__head img {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+}
+
+.art-card__head strong,
+.art-card__link strong {
+  display: block;
+  font-size: 0.82rem;
+}
+
+.art-card__head small,
+.art-card__link small {
+  display: block;
+  color: var(--ink-soft);
+  font-size: 0.66rem;
+}
+
+.art-card__head i:last-child {
+  margin-left: auto;
+  color: var(--ink-soft);
+}
+
+.art-card__link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 4px;
+  border-bottom: 1px solid rgba(47, 124, 246, 0.08);
+  font-size: 0.8rem;
+}
+
+.art-card__link:last-child {
+  border-bottom: 0;
+}
+
+.art-card__link > i:first-child {
+  color: var(--brand);
+  font-size: 1.15rem;
+}
+
+.art-card__link > span {
+  flex: 1;
+}
+
+.art-card__link > i:last-child {
+  color: #f97316;
+}
+
+@keyframes lb-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.features {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+}
+
+.feature {
+  padding: 24px;
+  background: #fff;
+  border: 1px solid var(--card-border);
+  border-radius: 22px;
+  box-shadow: var(--shadow);
+}
+
+.feature-icon {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 13px;
+  background: rgba(47, 124, 246, 0.1);
+  color: var(--brand);
+  font-size: 1.35rem;
+}
+
+.feature h3 {
+  font-family: "Playfair Display", serif;
+  font-size: 1.15rem;
+  margin: 16px 0 8px;
+}
+
+.feature p {
+  color: var(--ink-soft);
+  font-size: 0.88rem;
+  line-height: 1.6;
+}
+
+.final-cta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 52px 24px;
+  background: #fff;
+  border: 1px solid var(--card-border);
+  border-radius: 28px;
+  box-shadow: var(--shadow);
+  text-align: center;
+}
+
+.final-cta h2 {
+  font-family: "Playfair Display", serif;
+  font-size: 2.1rem;
+  margin-top: 8px;
+}
+
+.final-cta p {
+  max-width: 480px;
+  color: var(--ink-soft);
+}
+
+.lp-footer {
+  padding-bottom: 12px;
+}
+
+/* ===== Login / cadastro / nova senha ===== */
+.auth-page {
+  max-width: 1000px;
+}
+
+.auth-aside h2 {
+  font-family: "Playfair Display", serif;
+  font-size: clamp(2rem, 4vw, 2.9rem);
+  line-height: 1.15;
+}
+
+.aside-list li {
+  color: var(--ink-soft);
+}
+
+.aside-list i {
+  color: var(--brand);
+}
+
+.auth-card,
+.legal-card {
+  background: #fff;
+  border: 1px solid var(--card-border);
+  border-radius: 24px;
+  box-shadow: var(--shadow);
+  color: var(--ink);
+}
+
+.auth-card h1,
+.legal-card h1 {
+  font-family: "Playfair Display", serif;
+}
+
+.tabs {
+  background: rgba(47, 124, 246, 0.08);
+  border-radius: 999px;
+  padding: 4px;
+}
+
+.tab {
+  border-radius: 999px;
+  color: var(--ink-soft);
+}
+
+.tab.active {
+  background: #fff;
+  color: var(--brand);
+  box-shadow: 0 6px 14px -8px rgba(20, 70, 140, 0.5);
+}
+
+.field label {
+  color: var(--ink);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.field input,
+.popover input {
+  background: #f7fbff;
+  border: 1px solid var(--card-border);
+  border-radius: 12px;
+  color: var(--ink);
+}
+
+.field input:focus,
+.popover input:focus {
+  outline: 2px solid rgba(47, 124, 246, 0.35);
+  border-color: var(--brand);
+}
+
+.btn-primary {
+  background: var(--brand);
+  border-radius: 999px;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--brand-dark);
+}
+
+.btn-social {
+  background: #fff;
+  border: 1px solid var(--card-border);
+  border-radius: 12px;
+  color: var(--ink);
+}
+
+.link-btn {
+  color: var(--brand);
+}
+
+.message.success {
+  color: #15803d;
+}
+
+.message.error {
+  color: #dc2626;
+}
+
+/* ===== Painel ===== */
+body.dash {
+  background-attachment: fixed;
+}
+
+.container.wide {
+  max-width: 920px;
+}
+
+.dash-header,
+.profile-edit,
+.appearance-section,
+.links-section {
+  background: #fff;
+  border: 1px solid var(--card-border);
+  border-radius: 22px;
+  padding: 20px 22px;
+  box-shadow: var(--shadow);
+}
+
+.dash-title h1 {
+  font-family: "Playfair Display", serif;
+  font-size: 1.6rem;
+}
+
+.dash-logo {
+  border-radius: 11px;
+}
+
+.handle,
+.section-head h2,
+.appearance-label,
+.appearance-preview__name {
+  color: var(--ink);
+}
+
+.btn-ghost,
+.btn-save,
+.btn-add,
+.tool {
+  background: #f7fbff;
+  border: 1px solid var(--card-border);
+  border-radius: 12px;
+  color: var(--ink);
+}
+
+.btn-ghost:hover:not(:disabled),
+.tool:hover:not(:disabled) {
+  background: rgba(47, 124, 246, 0.1);
+}
+
+.btn-ghost.danger,
+.menu-item.danger {
+  color: #dc2626;
+}
+
+.inline-input {
+  background: #f7fbff;
+  border: 1px solid var(--card-border);
+  border-radius: 12px;
+  color: var(--ink);
+}
+
+.inline-input::placeholder {
+  color: var(--ink-soft);
+}
+
+.name-input {
+  font-family: "Playfair Display", serif;
+  font-size: 1.4rem;
+}
+
+.lcard {
+  background: #f7fbff;
+  border: 1px solid var(--card-border);
+  border-radius: 16px;
+  color: var(--ink);
+}
+
+.lcard.inactive {
+  opacity: 0.6;
+}
+
+.lcard .inline-input {
+  background: #fff;
+}
+
+.empty,
+.section-hint,
+.save-status {
+  color: var(--ink-soft);
+}
+
+.modal {
+  border: 1px solid var(--card-border);
+  border-radius: 22px;
+  box-shadow: var(--shadow);
+  background: #fff;
+  color: var(--ink);
+}
+
+.modal::backdrop {
+  background: rgba(15, 39, 68, 0.45);
+}
+
+/* ===== Páginas legais ===== */
+.legal-back,
+.legal-card a {
+  color: var(--brand);
+}
+
+.legal-card h2 {
+  color: var(--ink);
+}
+
+.legal-card p,
+.legal-card li {
+  color: var(--ink-soft);
+}
+
+/* ===== Página pública ===== */
+.state a {
+  color: var(--brand);
+}
+
+/* ===== Responsivo ===== */
+@media (max-width: 860px) {
+  .hero {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+
+  .hero-art {
+    min-height: 420px;
+  }
+
+  .features {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .lp {
+    gap: 48px;
+  }
+
+  .hero h1 {
+    font-size: 2.6rem;
+  }
+
+  .art-avatar {
+    width: 240px;
+    height: 240px;
+  }
+
+  .art-ring {
+    width: 290px;
+    height: 290px;
+  }
+
+  .art-card {
+    width: 240px;
+  }
+
+  .hero-stats {
+    gap: 18px;
+  }
+
+  .brand-top {
+    right: 72px;
+    left: auto;
+    transform: none;
+  }
+
+  .auth-page {
+    grid-template-columns: 1fr;
+  }
+
+  .auth-aside {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .art-ring {
+    animation: none;
+  }
+}
